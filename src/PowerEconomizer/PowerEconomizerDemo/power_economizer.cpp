@@ -40,54 +40,55 @@ bool PowerEconomizer::Initialize() noexcept {
   }
 
   const TCHAR* processes[] = {
-    // Edge has energy awareness
-    _T("msedge.exe"),
-    _T("WebViewHost.exe"),
-    _T("msedgewebview2.exe"),
-    // UWP Frame has special handling, should not be throttled
-    _T("ApplicationFrameHost.exe"),
-    // Fire extinguisher should not catch fire
-    _T("taskmgr.exe"),
-    _T("procexp.exe"),
-    _T("procexp64.exe"),
-    _T("procmon.exe"),
-    _T("procmon64.exe"),
-    // Widgets
-    _T("Widgets.exe"),
-    // System shell
-    _T("dwm.exe"),
-    _T("explorer.exe"),
-    _T("ShellExperienceHost.exe"),
-    _T("StartMenuExperienceHost.exe"),
-    _T("SearchHost.exe"),
-    _T("sihost.exe"),
-    _T("fontdrvhost.exe"),
-    // IME
-    _T("ChsIME.exe"),
-    _T("ctfmon.exe"),
-    _T("TextInputHost.exe"),
+      // Edge has energy awareness
+      _T("msedge.exe"),
+      _T("WebViewHost.exe"),
+      _T("msedgewebview2.exe"),
+      // UWP Frame has special handling, should not be throttled
+      _T("ApplicationFrameHost.exe"),
+      // Fire extinguisher should not catch fire
+      _T("taskmgr.exe"),
+      _T("procexp.exe"),
+      _T("procexp64.exe"),
+      _T("procmon.exe"),
+      _T("procmon64.exe"),
+      // Widgets
+      _T("Widgets.exe"),
+      // System shell
+      _T("dwm.exe"),
+      _T("explorer.exe"),
+      _T("ShellExperienceHost.exe"),
+      _T("StartMenuExperienceHost.exe"),
+      _T("SearchHost.exe"),
+      _T("sihost.exe"),
+      _T("fontdrvhost.exe"),
+      // IME
+      _T("ChsIME.exe"),
+      _T("ctfmon.exe"),
+      _T("TextInputHost.exe"),
 #if _DEBUG
-    // Visual Studio
-    _T("devenv.exe"),
+      // Visual Studio
+      _T("devenv.exe"),
 #endif
-    // System Service - they have their awareness
-    _T("csrss.exe"),
-    _T("smss.exe"),
-    _T("svchost.exe"),
-    _T("winlogon.exe"),
-    // WUDF
-    _T("WUDFRd.exe"),
-    // Search
-    _T("SearchProtocolHost.exe"),
-    // Chinese pop apps
-    _T("WechatBrowser.exe"),
+      // System Service - they have their awareness
+      _T("csrss.exe"),
+      _T("smss.exe"),
+      _T("svchost.exe"),
+      _T("winlogon.exe"),
+      // WUDF
+      _T("WUDFRd.exe"),
+      // Search
+      _T("SearchProtocolHost.exe"),
+      // Chinese pop apps
+      _T("WechatBrowser.exe"),
   };
 
   for (std::size_t i = 0; i < std::size(processes); ++i) {
     CString process_name{processes[i]};
 #if _DEBUG
-    umu::console::Print(std::format(
-        _T("Add built-in process `{}' to bypass list.\n"), process_name));
+    umu::console::Print(
+        std::format(_T("Add built-in process `{}' to bypass list.\n"),
+                    utils::ToStd(process_name)));
 #endif
     bypass_processes_.insert(utils::ToStd(process_name.MakeLower()));
   }
@@ -150,7 +151,7 @@ void PowerEconomizer::Stop() noexcept {
     CString process_name = utils::GetProcessName(process);
     umu::console::Print(
         std::format(_T("Retore process `{}':{} priority class to {}.\n"),
-                    process_name, pid, priority_class));
+                    utils::ToStd(process_name), pid, priority_class));
 #endif
   }
 }
@@ -285,7 +286,7 @@ void PowerEconomizer::HandleForegroundWindow(HWND window) noexcept {
   }
 #if _DEBUG
   umu::console::Print(
-      std::format(_T("  Process `{}':{}\n"), process_name, pid));
+      std::format(_T("  Process `{}':{}\n"), utils::ToStd(process_name), pid));
 #endif
 
   // Boost the current foreground app
@@ -432,8 +433,9 @@ bool PowerEconomizer::LoadConfig() noexcept {
       if (!s.empty()) {
         CString process_name{CA2T(s.data(), CP_UTF8).m_psz};
 #if _DEBUG
-        umu::console::Print(std::format(
-            _T("Add process `{}' to bypass list.\n"), process_name));
+        umu::console::Print(
+            std::format(_T("Add process `{}' to bypass list.\n"),
+                        utils::ToStd(process_name)));
 #endif
         bypass_processes_.insert(utils::ToStd(process_name.MakeLower()));
       }
